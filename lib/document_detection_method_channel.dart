@@ -1,0 +1,67 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
+import 'package:path/path.dart';
+
+import 'document_detection_platform_interface.dart';
+
+/// An implementation of [DocumentDetectionPlatform] that uses method channels.
+class MethodChannelDocumentDetection extends DocumentDetectionPlatform {
+  /// The method channel used to interact with the native platform.
+  @visibleForTesting
+  final methodChannel = const MethodChannel('document_detection');
+
+  @override
+  Future<String?> getPlatformVersion() async {
+    final version =
+        await methodChannel.invokeMethod<String>('getPlatformVersion');
+    return version;
+  }
+
+  @override
+  Future<bool> scanDocument(
+    String saveTo,
+    bool canUseGallery,
+  ) async {
+    if (Platform.isAndroid) {
+      DocumentScanner documentScanner = DocumentScanner(
+        options: DocumentScannerOptions(
+          documentFormat: DocumentFormat.jpeg,
+          mode: ScannerMode.filter,
+          isGalleryImport: canUseGallery,
+          pageLimit: 1,
+        ),
+      );
+      DocumentScanningResult result = await documentScanner.scanDocument();
+      documentScanner.close();
+
+      if (result.images.isEmpty) {
+        return false;
+      }
+
+      await copyFile(result, saveTo);
+
+      return true;
+    }
+    return true;
+    // return await methodChannel.invokeMethod<bool>('scanDocument', {
+    //   'save_to': saveTo,
+    //   'can_use_gallery': canUseGallery,
+    //   'can_reduce_size': canReduceSize,
+    // });
+  }
+
+  Future<void> copyFile(DocumentScanningResult result, String saveTo) async {
+    final File image = File(result.images.first);
+
+    final String directory = dirname(saveTo);
+    if (!await Directory(directory).exists()) {
+      await Directory(directory).create(recursive: true);
+    }
+
+    final File newImage = await image.copy(saveTo);
+    debugPrint('File saved to: $newImage');
+  }
+}
