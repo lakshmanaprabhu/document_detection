@@ -11,8 +11,7 @@ class MockDocumentDetectionPlatform
   Future<String?> getPlatformVersion() => Future.value('42');
 
   @override
-  Future<bool> scanDocument(
-      String saveTo, bool canUseGallery, bool canReduceSize) {
+  Future<bool> scanDocument(String saveTo, bool canUseGallery) {
     throw UnimplementedError();
   }
 }

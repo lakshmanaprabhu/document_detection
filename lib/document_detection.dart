@@ -14,4 +14,8 @@ class DocumentDetection {
       canUseGallery,
     );
   }
+
+  Future<bool> openFromGallery(String saveTo) {
+    return DocumentDetectionPlatform.instance.openFromGallery(saveTo);
+  }
 }

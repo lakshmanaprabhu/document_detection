@@ -45,12 +45,18 @@ class MethodChannelDocumentDetection extends DocumentDetectionPlatform {
 
       return true;
     }
-    return true;
-    // return await methodChannel.invokeMethod<bool>('scanDocument', {
-    //   'save_to': saveTo,
-    //   'can_use_gallery': canUseGallery,
-    //   'can_reduce_size': canReduceSize,
-    // });
+
+    return await methodChannel.invokeMethod('scan_document', {
+      'save_to': saveTo,
+      'can_use_gallery': canUseGallery,
+    });
+  }
+
+  @override
+  Future<bool> openFromGallery(String saveTo) async {
+    return await methodChannel.invokeMethod('open_from_gallery', {
+      'save_to': saveTo,
+    });
   }
 
   Future<void> copyFile(DocumentScanningResult result, String saveTo) async {

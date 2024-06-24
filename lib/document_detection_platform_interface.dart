@@ -30,4 +30,8 @@ abstract class DocumentDetectionPlatform extends PlatformInterface {
   Future<bool> scanDocument(String saveTo, bool canUseGallery) {
     throw UnimplementedError('scanDocument() has not been implemented.');
   }
+
+  Future<bool> openFromGallery(String saveTo) {
+    throw UnimplementedError('openFromGallery() has not been implemented.');
+  }
 }

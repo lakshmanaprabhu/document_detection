@@ -95,6 +95,18 @@ class _MyAppState extends State<MyApp> {
                 },
                 child: const Text('Scan Document'),
               ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () async {
+                  String imagePath = join(await findLocalPath(),
+                      "${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg");
+                  bool? result = await _documentDetectionPlugin.openFromGallery(
+                    imagePath,
+                  );
+                  debugPrint('Result: $result');
+                },
+                child: const Text('Open From Gallery'),
+              ),
             ],
           ),
         ),
