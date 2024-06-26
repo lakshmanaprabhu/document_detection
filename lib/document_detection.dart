@@ -5,14 +5,8 @@ class DocumentDetection {
     return DocumentDetectionPlatform.instance.getPlatformVersion();
   }
 
-  Future<bool> scanDocument(
-    String saveTo, {
-    bool canUseGallery = true,
-  }) async {
-    return DocumentDetectionPlatform.instance.scanDocument(
-      saveTo,
-      canUseGallery,
-    );
+  Future<bool> scanDocument(String saveTo) async {
+    return DocumentDetectionPlatform.instance.scanDocument(saveTo);
   }
 
   Future<bool> openFromGallery(String saveTo) {

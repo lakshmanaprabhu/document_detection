@@ -2,7 +2,7 @@ import WeScan
 import Flutter
 import Foundation
 
-class ScanPhotoViewController: UIViewController, ImageScannerControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+class ScanDocViewController: UIViewController, ImageScannerControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     
     var _result:FlutterResult?
     var saveTo: String = ""
@@ -89,7 +89,7 @@ class ScanPhotoViewController: UIViewController, ImageScannerControllerDelegate,
         guard let directory = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false) as NSURL else {
             return nil
         }
-        var fileName = randomString(length:10);
+        var fileName = randomFileName(length:10);
         let filePath: URL = directory.appendingPathComponent(fileName + ".png")!
         
         do {
@@ -119,20 +119,9 @@ class ScanPhotoViewController: UIViewController, ImageScannerControllerDelegate,
     }
     
     
-    func randomString(length: Int) -> String {
-        
-        let letters : NSString = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        let len = UInt32(letters.length)
-        
-        var randomString = ""
-        
-        for _ in 0 ..< length {
-            let rand = arc4random_uniform(len)
-            var nextChar = letters.character(at: Int(rand))
-            randomString += NSString(characters: &nextChar, length: 1) as String
-        }
-        
-        return randomString
+    func randomFileName(length: Int) -> String {
+        let letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        return String((0..<length).map { _ in letters.randomElement()! })
     }
 }
 

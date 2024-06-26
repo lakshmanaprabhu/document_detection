@@ -27,7 +27,7 @@ abstract class DocumentDetectionPlatform extends PlatformInterface {
     throw UnimplementedError('platformVersion() has not been implemented.');
   }
 
-  Future<bool> scanDocument(String saveTo, bool canUseGallery) {
+  Future<bool> scanDocument(String saveTo) {
     throw UnimplementedError('scanDocument() has not been implemented.');
   }
 

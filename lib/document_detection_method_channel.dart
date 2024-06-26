@@ -21,16 +21,13 @@ class MethodChannelDocumentDetection extends DocumentDetectionPlatform {
   }
 
   @override
-  Future<bool> scanDocument(
-    String saveTo,
-    bool canUseGallery,
-  ) async {
+  Future<bool> scanDocument(String saveTo) async {
     if (Platform.isAndroid) {
       DocumentScanner documentScanner = DocumentScanner(
         options: DocumentScannerOptions(
           documentFormat: DocumentFormat.jpeg,
           mode: ScannerMode.filter,
-          isGalleryImport: canUseGallery,
+          isGalleryImport: false,
           pageLimit: 1,
         ),
       );
@@ -48,14 +45,35 @@ class MethodChannelDocumentDetection extends DocumentDetectionPlatform {
 
     return await methodChannel.invokeMethod('scan_document', {
       'save_to': saveTo,
-      'can_use_gallery': canUseGallery,
+      'can_use_gallery': false,
     });
   }
 
   @override
   Future<bool> openFromGallery(String saveTo) async {
+    if (Platform.isAndroid) {
+      DocumentScanner documentScanner = DocumentScanner(
+        options: DocumentScannerOptions(
+          documentFormat: DocumentFormat.jpeg,
+          mode: ScannerMode.filter,
+          isGalleryImport: true,
+          pageLimit: 1,
+        ),
+      );
+      DocumentScanningResult result = await documentScanner.scanDocument();
+      documentScanner.close();
+
+      if (result.images.isEmpty) {
+        return false;
+      }
+
+      await copyFile(result, saveTo);
+
+      return true;
+    }
     return await methodChannel.invokeMethod('open_from_gallery', {
       'save_to': saveTo,
+      'can_use_gallery': true,
     });
   }
 

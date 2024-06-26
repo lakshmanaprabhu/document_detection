@@ -21,6 +21,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   String _platformVersion = 'Unknown';
   final _documentDetectionPlugin = DocumentDetection();
+  String imagePath = '';
 
   @override
   void initState() {
@@ -77,37 +78,45 @@ class _MyAppState extends State<MyApp> {
         appBar: AppBar(
           title: const Text('Plugin example app'),
         ),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Running on: $_platformVersion\n'),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () async {
-                  String imagePath = join(await findLocalPath(),
-                      "${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg");
-                  bool? result = await _documentDetectionPlugin.scanDocument(
-                    imagePath,
-                    canUseGallery: true,
-                  );
-                  debugPrint('Result: $result');
-                },
-                child: const Text('Scan Document'),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () async {
-                  String imagePath = join(await findLocalPath(),
-                      "${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg");
-                  bool? result = await _documentDetectionPlugin.openFromGallery(
-                    imagePath,
-                  );
-                  debugPrint('Result: $result');
-                },
-                child: const Text('Open From Gallery'),
-              ),
-            ],
+        body: SingleChildScrollView(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('Running on: $_platformVersion\n'),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () async {
+                    imagePath = join(await findLocalPath(),
+                        "${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg");
+                    bool? result =
+                        await _documentDetectionPlugin.scanDocument(imagePath);
+                    debugPrint('Result: ${result.toString()}');
+                    if (result == true) {
+                      setState(() {});
+                    }
+                  },
+                  child: const Text('Scan Document'),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () async {
+                    imagePath = join(await findLocalPath(),
+                        "${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg");
+                    bool? result = await _documentDetectionPlugin
+                        .openFromGallery(imagePath);
+                    debugPrint('Result: ${result.toString()}');
+                    if (result == true) {
+                      setState(() {});
+                    }
+                  },
+                  child: const Text('Open From Gallery'),
+                ),
+                const SizedBox(height: 20),
+                if (imagePath.isNotEmpty)
+                  Image(image: FileImage(File(imagePath.toString()))),
+              ],
+            ),
           ),
         ),
       ),

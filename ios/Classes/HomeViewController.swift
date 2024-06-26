@@ -76,7 +76,7 @@ class HomeViewController: UIViewController, ImageScannerControllerDelegate {
             window.rootViewController?.dismiss(animated: true, completion: nil)
             self.hideButtons()
             
-            let scanPhotoVC = ScanPhotoViewController()
+            let scanPhotoVC = ScanDocViewController()
             scanPhotoVC._result = _result
             scanPhotoVC.saveTo = self.saveTo
             if #available(iOS 13.0, *) {
