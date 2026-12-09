@@ -2,6 +2,8 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'document_detection_method_channel.dart';
 
+/// The interface each platform implementation of `document_detection`
+/// extends.
 abstract class DocumentDetectionPlatform extends PlatformInterface {
   /// Constructs a DocumentDetectionPlatform.
   DocumentDetectionPlatform() : super(token: _token);
@@ -12,7 +14,9 @@ abstract class DocumentDetectionPlatform extends PlatformInterface {
 
   /// The default instance of [DocumentDetectionPlatform] to use.
   ///
-  /// Defaults to [MethodChannelDocumentDetection].
+  /// Defaults to [MethodChannelDocumentDetection], the iOS implementation.
+  /// On Android, [DocumentDetectionPlatform.instance] is replaced at startup
+  /// by `DocumentDetectionAndroid`.
   static DocumentDetectionPlatform get instance => _instance;
 
   /// Platform-specific implementations should set this with their own
@@ -23,14 +27,12 @@ abstract class DocumentDetectionPlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<String?> getPlatformVersion() {
-    throw UnimplementedError('platformVersion() has not been implemented.');
-  }
-
+  /// See `DocumentDetection.scanDocument`.
   Future<bool> scanDocument(String saveTo) {
     throw UnimplementedError('scanDocument() has not been implemented.');
   }
 
+  /// See `DocumentDetection.openFromGallery`.
   Future<bool> openFromGallery(String saveTo) {
     throw UnimplementedError('openFromGallery() has not been implemented.');
   }
