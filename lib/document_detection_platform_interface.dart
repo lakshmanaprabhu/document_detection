@@ -4,6 +4,25 @@ import 'document_detection_method_channel.dart';
 
 /// The interface each platform implementation of `document_detection`
 /// extends.
+///
+/// Apps use `DocumentDetection` instead. This class is useful in tests,
+/// where the native scanner cannot run: extend it with a fake and set
+/// [instance].
+///
+/// ```dart
+/// class FakeDocumentDetection extends DocumentDetectionPlatform
+///     with MockPlatformInterfaceMixin {
+///   @override
+///   Future<bool> scanDocument(String saveTo) async => true;
+///
+///   @override
+///   Future<bool> openFromGallery(String saveTo) async => false; // cancelled
+/// }
+///
+/// setUp(() => DocumentDetectionPlatform.instance = FakeDocumentDetection());
+/// ```
+///
+/// `MockPlatformInterfaceMixin` comes from `package:plugin_platform_interface`.
 abstract class DocumentDetectionPlatform extends PlatformInterface {
   /// Constructs a DocumentDetectionPlatform.
   DocumentDetectionPlatform() : super(token: _token);

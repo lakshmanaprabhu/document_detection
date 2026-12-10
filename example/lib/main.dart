@@ -18,6 +18,7 @@ class ScanPage extends StatefulWidget {
 class _ScanPageState extends State<ScanPage> {
   final _documentDetection = DocumentDetection();
   File? _scan;
+  bool _busy = false;
   String _status = 'No document scanned yet.';
 
   /// A new file in the app's documents folder for each scan.
@@ -26,7 +27,11 @@ class _ScanPageState extends State<ScanPage> {
     return '${dir.path}/scans/${DateTime.now().millisecondsSinceEpoch}.jpg';
   }
 
+  /// Runs [scan] (scanDocument or openFromGallery) and shows the outcome.
   Future<void> _run(Future<bool> Function(String saveTo) scan) async {
+    // Disable the buttons while the scanner is open: a second tap would
+    // fail with already_active on iOS.
+    setState(() => _busy = true);
     final saveTo = await _newScanPath();
     String status;
     File? file;
@@ -38,10 +43,16 @@ class _ScanPageState extends State<ScanPage> {
         status = 'Cancelled.';
       }
     } on PlatformException catch (e) {
-      status = 'Failed (${e.code}): ${e.message}';
+      status = switch (e.code) {
+        'camera_permission_denied' =>
+          'Camera access is off. Allow it in Settings to scan.',
+        'camera_unavailable' => 'No camera here. Try "Open from gallery".',
+        _ => 'Failed (${e.code}): ${e.message}',
+      };
     }
     if (!mounted) return;
     setState(() {
+      _busy = false;
       _status = status;
       if (file != null) _scan = file;
     });
@@ -58,13 +69,17 @@ class _ScanPageState extends State<ScanPage> {
           FilledButton.icon(
             icon: const Icon(Icons.document_scanner),
             label: const Text('Scan document'),
-            onPressed: () => _run(_documentDetection.scanDocument),
+            onPressed: _busy
+                ? null
+                : () => _run(_documentDetection.scanDocument),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             icon: const Icon(Icons.photo_library),
             label: const Text('Open from gallery'),
-            onPressed: () => _run(_documentDetection.openFromGallery),
+            onPressed: _busy
+                ? null
+                : () => _run(_documentDetection.openFromGallery),
           ),
           const SizedBox(height: 16),
           Text(_status, key: const Key('status')),
