@@ -1,16 +1,26 @@
 # document_detection_example
 
-Demonstrates how to use the document_detection plugin.
+A one-screen app that shows how to use the
+[document_detection](https://pub.dev/packages/document_detection) plugin: scan a
+document from the camera or the photo library, then show the saved image.
 
-## Getting Started
+The code, with comments, is in [lib/main.dart](lib/main.dart). A walkthrough is in
+[example.md](example.md).
 
-This project is a starting point for a Flutter application.
+## Run it
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+Use a real device for the camera: the iOS simulator has none, and the Android
+emulator needs a Google Play system image. To run it on an iPhone, open
+`ios/Runner.xcworkspace` in Xcode and pick your signing team under
+**Signing & Capabilities** first.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The integration test in `integration_test/` checks the plugin is registered and
+its native side answers:
+
+```sh
+flutter test integration_test
+```
