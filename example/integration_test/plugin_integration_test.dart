@@ -1,25 +1,44 @@
-// This is a basic Flutter integration test.
+// Runs on a device or simulator, from example/:
+//   flutter test integration_test
+// On an iOS simulator, add --dart-define=IOS_SIMULATOR=true to also check
+// that the native side answers.
 //
-// Since integration tests run in a full Flutter application, they can interact
-// with the host side of a plugin implementation, unlike Dart unit tests.
-//
-// For more information about Flutter integration tests, please see
-// https://docs.flutter.dev/cookbook/testing/integration/introduction
+// Scanning itself needs a person at the camera, so these tests only check
+// that the plugin is registered and that its native side answers.
 
+import 'dart:io';
 
+import 'package:document_detection/document_detection.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:document_detection/document_detection.dart';
+/// Passed with --dart-define when running on an iOS simulator, which has no
+/// camera.
+const bool isIosSimulator = bool.fromEnvironment('IOS_SIMULATOR');
+
+Matcher throwsCode(String code) =>
+    throwsA(isA<PlatformException>().having((e) => e.code, 'code', code));
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
-    final DocumentDetection plugin = DocumentDetection();
-    final String? version = await plugin.getPlatformVersion();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
-    expect(version?.isNotEmpty, true);
+  testWidgets('an empty path is rejected with invalid_argument', (_) async {
+    await expectLater(
+      DocumentDetection().scanDocument(''),
+      throwsCode('invalid_argument'),
+    );
   });
+
+  testWidgets(
+    'the native iOS scanner reports camera_unavailable on a simulator',
+    (_) async {
+      await expectLater(
+        DocumentDetection().scanDocument('${Directory.systemTemp.path}/a.jpg'),
+        throwsCode('camera_unavailable'),
+      );
+    },
+    // On a real device this would open the camera and wait for a person.
+    skip: !(isIosSimulator && Platform.isIOS),
+  );
 }

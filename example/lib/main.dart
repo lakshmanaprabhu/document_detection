@@ -1,124 +1,79 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:document_detection/document_detection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const MaterialApp(home: ScanPage()));
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  String _platformVersion = 'Unknown';
-  final _documentDetectionPlugin = DocumentDetection();
-  String imagePath = '';
+/// Scans a document from the camera or the gallery and shows the result.
+class ScanPage extends StatefulWidget {
+  const ScanPage({super.key});
 
   @override
-  void initState() {
-    super.initState();
-    initPlatformState();
+  State<ScanPage> createState() => _ScanPageState();
+}
+
+class _ScanPageState extends State<ScanPage> {
+  final _documentDetection = DocumentDetection();
+  File? _scan;
+  String _status = 'No document scanned yet.';
+
+  /// A new file in the app's documents folder for each scan.
+  Future<String> _newScanPath() async {
+    final dir = await getApplicationDocumentsDirectory();
+    return '${dir.path}/scans/${DateTime.now().millisecondsSinceEpoch}.jpg';
   }
 
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> initPlatformState() async {
-    String platformVersion;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    // We also handle the message potentially returning null.
+  Future<void> _run(Future<bool> Function(String saveTo) scan) async {
+    final saveTo = await _newScanPath();
+    String status;
+    File? file;
     try {
-      platformVersion = await _documentDetectionPlugin.getPlatformVersion() ??
-          'Unknown platform version';
-    } on PlatformException {
-      platformVersion = 'Failed to get platform version.';
+      if (await scan(saveTo)) {
+        file = File(saveTo);
+        status = 'Saved to $saveTo';
+      } else {
+        status = 'Cancelled.';
+      }
+    } on PlatformException catch (e) {
+      status = 'Failed (${e.code}): ${e.message}';
     }
-
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
     if (!mounted) return;
-
     setState(() {
-      _platformVersion = platformVersion;
+      _status = status;
+      if (file != null) _scan = file;
     });
-  }
-
-  static Future<String> findLocalPath() async {
-    final directory = Platform.isAndroid
-        ? await getExternalStorageDirectory()
-        : await getApplicationDocumentsDirectory();
-    String localPath = "${directory!.path}${Platform.pathSeparator}download";
-    return createDirectoryIfNotExists(localPath);
-  }
-
-  static Future<String> createDirectoryIfNotExists(String localPath) async {
-    Directory appDocDirFolder = Directory(localPath);
-    if (await appDocDirFolder.exists()) {
-      localPath = appDocDirFolder.path;
-    } else {
-      final Directory appDocDirNewFolder =
-          await appDocDirFolder.create(recursive: true);
-      localPath = appDocDirNewFolder.path;
-    }
-    return localPath;
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Plugin example app'),
-        ),
-        body: SingleChildScrollView(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('Running on: $_platformVersion\n'),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () async {
-                    imagePath = join(await findLocalPath(),
-                        "${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg");
-                    bool? result =
-                        await _documentDetectionPlugin.scanDocument(imagePath);
-                    debugPrint('Result: ${result.toString()}');
-                    if (result == true) {
-                      setState(() {});
-                    }
-                  },
-                  child: const Text('Scan Document'),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () async {
-                    imagePath = join(await findLocalPath(),
-                        "${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg");
-                    bool? result = await _documentDetectionPlugin
-                        .openFromGallery(imagePath);
-                    debugPrint('Result: ${result.toString()}');
-                    if (result == true) {
-                      setState(() {});
-                    }
-                  },
-                  child: const Text('Open From Gallery'),
-                ),
-                const SizedBox(height: 20),
-                if (imagePath.isNotEmpty)
-                  Image(image: FileImage(File(imagePath.toString()))),
-              ],
-            ),
+    final scan = _scan;
+    return Scaffold(
+      appBar: AppBar(title: const Text('document_detection example')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          FilledButton.icon(
+            icon: const Icon(Icons.document_scanner),
+            label: const Text('Scan document'),
+            onPressed: () => _run(_documentDetection.scanDocument),
           ),
-        ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.photo_library),
+            label: const Text('Open from gallery'),
+            onPressed: () => _run(_documentDetection.openFromGallery),
+          ),
+          const SizedBox(height: 16),
+          Text(_status, key: const Key('status')),
+          if (scan != null) ...[
+            const SizedBox(height: 16),
+            // A new path per scan, so the image cache never shows a stale one.
+            Image.file(scan),
+          ],
+        ],
       ),
     );
   }
